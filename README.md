@@ -111,6 +111,19 @@ Anomaly classifications (`stable`/`rising`/`falling`/`volatile` for TVL; `quiet`
 
 Real-time mint/burn/transfer events >$50K USD with 1h delay on free tier. Agent subscribes to its own filter (chain, category, symbol).
 
+### Polling pattern for "subscribe to changes"
+
+MCP servers don't push — agents poll. Recommended cadence for a treasury-monitoring agent:
+
+| Tool | Suggested interval | What changes |
+|---|---|---|
+| `get_token_risk_signals` | 5–15 min | TVL drift, mint/burn anomaly classification, whale-activity flag |
+| `get_whale_alerts({symbol, chain, timeWindow: '1h'})` | 5 min | Individual large transfers |
+| `get_mint_burn_events({chain, days: 1})` | 15 min | Bulk mint/burn breakdown |
+| `get_rwa_tokens({...constraints})` | 60 min | Cohort membership changes (a token entered/left the agent's allow-list) |
+
+Compare against the agent's last-seen state, alert on diffs. Free tier (100 req/min) is plenty for this pattern across dozens of tokens.
+
 ---
 
 ## Reference use case: "treasury allocator agent"

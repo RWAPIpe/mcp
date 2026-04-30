@@ -115,6 +115,20 @@ const tools: Tool[] = [
           type: 'number',
           description: 'Cap on minimum subscription size in USD',
         },
+        regulatoryClass: {
+          type: 'string',
+          description: 'Aggregated regulatory class. Values: MiCA-EMI, MiCA-ART, MiCA-MiFID, RegD-506c, RegS, Reg-A-Plus, 40-Act, BVI-PrivateFund, CIMA-Mutual, Bermuda-DABA, unregulated, unknown. Optional — populated incrementally for high-confidence tokens.',
+        },
+        programmability: {
+          type: 'string',
+          enum: ['open', 'whitelist', 'frozen-only', 'permissioned'],
+          description: 'On-chain transfer surface. open = freely transferable; whitelist = transfer requires whitelisted recipient; frozen-only = pause + freeze, otherwise open; permissioned = mint/burn restricted to issuer.',
+        },
+        riskClass: {
+          type: 'string',
+          enum: ['low', 'medium', 'high', 'experimental'],
+          description: 'Aggregated risk tier. low = tier-1 issuer, audited, attested, redeemable. medium = standard institutional. high = newer issuer or partial diligence. experimental = novel asset class or unverified.',
+        },
         sortBy: {
           type: 'string',
           description: 'Sort field',
@@ -840,6 +854,10 @@ function createServer() {
           if (args?.eligibleInvestors) params.set('eligibleInvestors', args.eligibleInvestors as string);
           if (typeof args?.maxManagementFee === 'number') params.set('maxManagementFee', String(args.maxManagementFee));
           if (typeof args?.maxMinInvestment === 'number') params.set('maxMinInvestment', String(args.maxMinInvestment));
+          // Agent-friendly aggregated taxonomy filters
+          if (args?.regulatoryClass) params.set('regulatoryClass', args.regulatoryClass as string);
+          if (args?.programmability) params.set('programmability', args.programmability as string);
+          if (args?.riskClass) params.set('riskClass', args.riskClass as string);
           if (args?.sortBy) params.set('sortBy', args.sortBy as string);
           if (args?.order) params.set('order', args.order as string);
           if (args?.limit) params.set('limit', String(args.limit));
