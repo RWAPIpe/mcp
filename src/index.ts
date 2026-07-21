@@ -32,7 +32,7 @@ const tools: Tool[] = [
         },
         category: {
           type: 'string',
-          description: 'Asset class. Common values: us-treasury, money-market, private-credit, structured-credit, real-estate, gold, equity, corporate-bond, non-us-debt, stablecoin',
+          description: 'Asset class. Common values: us-treasury, money-market, private-credit, private-equity, active-strategies, structured-credit, real-estate, commodity, equity, corporate-bond, non-us-debt, stablecoin, institutional-fund',
         },
         issuer: {
           type: 'string',
@@ -216,7 +216,7 @@ const tools: Tool[] = [
   },
   {
     name: 'get_wallet_portfolio',
-    description: '[Pro tier] Get all RWA holdings for a wallet address across all supported chains. Free keys receive 401 with upgrade URL.',
+    description: 'Get all RWA holdings for a wallet address across all supported chains.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -348,7 +348,7 @@ const tools: Tool[] = [
   },
   {
     name: 'get_token_history',
-    description: '[Free: last 7 days] [Pro: full history] Get historical TVL and supply data for a specific token',
+    description: 'Get historical TVL and supply data for a specific token (full history, free)',
     inputSchema: {
       type: 'object',
       properties: {
@@ -423,7 +423,7 @@ const tools: Tool[] = [
   },
   {
     name: 'get_market_trends',
-    description: '[Pro tier] Get market trends including TVL changes over 24h and 7d, breakdown by category and chain. Free keys receive 401 with upgrade URL.',
+    description: 'Get market trends including TVL changes over 24h and 7d, breakdown by category and chain.',
     inputSchema: {
       type: 'object',
       properties: {},
@@ -523,7 +523,7 @@ const tools: Tool[] = [
   },
   {
     name: 'manage_webhooks',
-    description: '[Pro tier] Create, list, or delete webhooks for real-time RWA event notifications. Supports events: transfer.large, mint.detected, burn.detected, supply.change, token.new, price.alert. Free keys receive 401 with upgrade URL.',
+    description: 'Create, list, or delete webhooks for real-time RWA event notifications. Supports events: transfer.large, mint.detected, burn.detected, supply.change, token.new, price.alert.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -577,6 +577,48 @@ const tools: Tool[] = [
     },
   },
   {
+    name: 'get_new_issues',
+    description: 'Get recently-launched RWA tokens whose first transfer was within the requested time window. Useful for institutional monitoring ("what RWA tokens shipped in the last week?") and for discovery prompts. Filters available: days (1-90), chain, category.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        days: {
+          type: 'number',
+          description: 'Window in days (default: 14, max: 90)',
+        },
+        chain: {
+          type: 'string',
+          description: 'Filter by blockchain (e.g., ethereum, base)',
+        },
+        category: {
+          type: 'string',
+          description: 'Filter by category (us-treasury, stablecoin, equity, etc.)',
+        },
+      },
+    },
+  },
+  {
+    name: 'get_transfer_size_distribution',
+    description: 'Returns whale-transfer size histogram (5 USD buckets: $50K-$100K, $100K-$1M, $1M-$10M, $10M-$100M, $100M+). Counts and total USD volume per bucket over the requested window. Helps answer "how is whale activity distributed by size?"',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        days: {
+          type: 'number',
+          description: 'Window in days (default: 7, max: 90)',
+        },
+        chain: {
+          type: 'string',
+          description: 'Filter by blockchain',
+        },
+        category: {
+          type: 'string',
+          description: 'Filter by RWA category',
+        },
+      },
+    },
+  },
+  {
     name: 'get_market_concentration',
     description: 'Get aggregated holder concentration across all tracked RWA tokens. Returns top-10% holder share and holder count per token, sorted by most concentrated first. Useful for market-wide concentration analysis.',
     inputSchema: {
@@ -595,7 +637,7 @@ const tools: Tool[] = [
   },
   {
     name: 'get_holder_concentration',
-    description: '[Pro tier] Get holder concentration analysis for a specific RWA token. Shows distribution of holdings across top wallets, Gini coefficient, and concentration metrics. Free keys receive 401 with upgrade URL.',
+    description: 'Get holder concentration analysis for a specific RWA token. Shows distribution of holdings across top wallets, Gini coefficient, and concentration metrics.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -613,7 +655,7 @@ const tools: Tool[] = [
   },
   {
     name: 'get_large_transfers',
-    description: '[Pro tier] Get recent large transfers (whale movements) for a specific RWA token. Shows transfers above $100k threshold. Free keys receive 401 with upgrade URL.',
+    description: 'Get recent large transfers (whale movements) for a specific RWA token. Shows transfers above $100k threshold.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -635,7 +677,7 @@ const tools: Tool[] = [
   },
   {
     name: 'get_whale_alerts',
-    description: 'Get whale-sized RWA transfers (>$50K USD). Filter by chain, category, type (mint/burn/transfer), and time window. Free tier shows 1h delayed data.',
+    description: 'Get whale-sized RWA transfers (>$50K USD). Filter by chain, category, type (mint/burn/transfer), and time window.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -670,7 +712,7 @@ const tools: Tool[] = [
   },
   {
     name: 'get_whale_net_flow',
-    description: '[Pro tier] Get whale net flow data showing mint inflows vs burn outflows over time. Useful for charts and trend analysis. Free keys receive 401 with upgrade URL.',
+    description: 'Get whale net flow data showing mint inflows vs burn outflows over time. Useful for charts and trend analysis.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -702,8 +744,80 @@ const tools: Tool[] = [
       required: ['tokens'],
     },
   },
+  {
+    name: 'compare_tokens',
+    description: 'Compare 2-6 RWA tokens of any category side-by-side with live metrics — TVL, APY, holder count, top-10 concentration, 24h+7d+30d TVL change, mint/burn, risk score. More general than compare_treasuries (which only returns institutional metadata). Use this for cross-category questions like "how does USDT compare to USDC and DAI on holders + concentration?"',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        tokens: {
+          type: 'string',
+          description: 'Comma-separated chain:address pairs, e.g. "ethereum:0xdAC17...,ethereum:0xA0b8...,ethereum:0x6B175..."',
+        },
+      },
+      required: ['tokens'],
+    },
+  },
+  {
+    name: 'resolve_token',
+    description: 'Fuzzy-match a token name/symbol/issuer to a list of (chain, address) candidates. Useful as a first step when an agent or user input gives a token by name (e.g. "ondo usdy") rather than address. Returns top 5 matches ranked by TVL with full metadata so the agent can pick the right one and call other tools by chain+address.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        query: {
+          type: 'string',
+          description: 'Free-text — symbol, name, or issuer (e.g. "USDY", "BlackRock", "ondo treasury")',
+        },
+        chain: {
+          type: 'string',
+          description: 'Optional chain filter (helps disambiguate multi-chain symbols)',
+        },
+      },
+      required: ['query'],
+    },
+  },
 
   // ========== Contract Intelligence Tools ==========
+  {
+    name: 'get_dossier',
+    description: 'Get a complete DAO-grade due-diligence dossier for a token: issuer fundamentals, legal wrapper, custody, redemption terms, full on-chain section (supply, holders, concentration, mint/burn, whale flows, 10-factor risk score), contract intelligence, and a per-section provenance map (auto/registry/manual). Schema follows the published DAO onboarding frameworks (Centrifuge POP, Arbitrum STEP, Sky MIP6, Aave TALF/Risk Framework).',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        chain: { type: 'string', description: 'Blockchain name (e.g., ethereum)' },
+        address: { type: 'string', description: 'Token contract address' },
+      },
+      required: ['chain', 'address'],
+    },
+  },
+  {
+    name: 'get_dossier_diff',
+    description: 'What changed in a token\'s dossier since a baseline date — the quarterly re-review hook. Returns the field-level delta between the latest dossier snapshot and the newest snapshot on/before `since` (or `days` back, default 90): added/removed privileged authorities (EOA→Safe and the dangerous reverse — the highest-signal change), capability changes (gaining freeze/blacklist/clawback = red flag), upgrade-security and risk-score deltas, TVL/holder/concentration moves, and compliance/redemption changes. Each change carries a severity (high/medium/low). Snapshots are captured automatically when a dossier is viewed; if there is no prior snapshot to compare against, returns {available:false, reason}. Use for "what changed since we onboarded BUIDL?" re-review questions.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        chain: { type: 'string', description: 'Blockchain name (e.g., ethereum)' },
+        address: { type: 'string', description: 'Token contract address' },
+        since: { type: 'string', description: 'Baseline date YYYY-MM-DD (the last-review date). Takes precedence over `days`.' },
+        days: { type: 'number', description: 'Alternative to `since` — look back N days (default 90)' },
+      },
+      required: ['chain', 'address'],
+    },
+  },
+  {
+    name: 'compare_dossiers',
+    description: 'Compare up to 12 RWA tokens as compact due-diligence rows side-by-side — symbol, issuer, category, TVL, holder count, top-10 concentration, risk score + grade, upgrade-security level (0-5), redemption timing, custodian, regulatory license, freeze/blacklist/whitelist capabilities, and cross-chain deployment count. Diligence-grade superset of compare_tokens (which is live-metrics only). Use for onboarding/RFP questions like "compare BUIDL, USDY and OUSG for an Aave TALF listing". Tokens not in the registry are listed under "missing".',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        tokens: {
+          type: 'string',
+          description: 'Comma-separated chain:address pairs (max 12), e.g. "ethereum:0x7712c34...,ethereum:0x96F6eF...,ethereum:0x1B19C19..."',
+        },
+      },
+      required: ['tokens'],
+    },
+  },
   {
     name: 'get_contract_profile',
     description: 'Get the asset control profile for a token — shows upgradeability, admin control, mint/burn/pause/freeze/blacklist capabilities, proxy structure, and scan freshness. Works for all scanned assets.',
@@ -767,6 +881,34 @@ const tools: Tool[] = [
       },
     },
   },
+  {
+    name: 'compare_equity_wrappers',
+    description: 'Compare all tokenized wrappers of one underlying stock/ETF across issuers (Backed xStocks, Ondo Global Markets, ...). Returns per-wrapper live price, peg deviation vs the official close (now / 7d worst / 30d worst / weekend worst), holders, on-chain value, and redemption + regulatory metadata. The unique angle: same stock exposure, different issuer, chain, redemption window, and peg quality — answers "which TSLA wrapper is safest to hold over a weekend."',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        ticker: {
+          type: 'string',
+          description: 'Underlying instrument ticker, e.g. TSLA, NVDA, SPY, QQQ, AAPL, COIN, MSTR, CSPX',
+        },
+      },
+      required: ['ticker'],
+    },
+  },
+  {
+    name: 'get_equity_peg_history',
+    description: 'Historical peg-deviation series for one tokenized-equity wrapper vs the official close of its underlying, sampled hourly 24/7 including weekends and after-hours (when traditional markets are closed and on-chain prices can drift). Includes summary stats: worst depeg with timestamp and mean |deviation| by market session (regular / after-hours / weekend). Use compare_equity_wrappers first to find wrapper chain+address.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        chain: { type: 'string', description: 'Blockchain of the wrapper token (e.g. solana, ethereum, bsc)' },
+        address: { type: 'string', description: 'Wrapper token contract address' },
+        days: { type: 'number', description: 'History window in days (default 90, max 365)' },
+        resolution: { type: 'string', enum: ['hour', 'day'], description: 'Series granularity (default day)' },
+      },
+      required: ['chain', 'address'],
+    },
+  },
 ];
 
 // API fetch helper (API key auth for data endpoints)
@@ -774,7 +916,8 @@ async function fetchAPI(endpoint: string): Promise<any> {
   const url = `${API_BASE}${endpoint}`;
   const headers: Record<string, string> = {};
   if (API_KEY) headers['x-api-key'] = API_KEY;
-  const response = await fetch(url, { headers });
+  // 15s cap so a hung upstream can't hang the MCP tool indefinitely.
+  const response = await fetch(url, { headers, signal: AbortSignal.timeout(15000) });
   if (!response.ok) {
     throw new Error(`API error: ${response.status} ${response.statusText}`);
   }
@@ -795,6 +938,8 @@ async function fetchAuthAPI(endpoint: string, options?: { method?: string; body?
     method: options?.method || 'GET',
     headers,
     body: options?.body ? JSON.stringify(options.body) : undefined,
+    // 15s cap so a hung upstream can't hang the MCP tool indefinitely.
+    signal: AbortSignal.timeout(15000),
   });
   if (!response.ok) {
     const text = await response.text().catch(() => '');
@@ -1338,6 +1483,34 @@ function createServer() {
           };
         }
 
+        case 'get_new_issues': {
+          const params = new URLSearchParams();
+          if (args?.days) params.set('days', String(args.days));
+          if (args?.chain) params.set('chain', args.chain as string);
+          if (args?.category) params.set('category', args.category as string);
+          const query = params.toString() ? `?${params.toString()}` : '';
+          const data = await fetchAPI(`/new-issues${query}`);
+          return {
+            content: [
+              { type: 'text', text: JSON.stringify(data, null, 2) },
+            ],
+          };
+        }
+
+        case 'get_transfer_size_distribution': {
+          const params = new URLSearchParams();
+          if (args?.days) params.set('days', String(args.days));
+          if (args?.chain) params.set('chain', args.chain as string);
+          if (args?.category) params.set('category', args.category as string);
+          const query = params.toString() ? `?${params.toString()}` : '';
+          const data = await fetchAPI(`/transfers/size-distribution${query}`);
+          return {
+            content: [
+              { type: 'text', text: JSON.stringify(data, null, 2) },
+            ],
+          };
+        }
+
         case 'get_holder_concentration': {
           const chain = args?.chain as string;
           const address = args?.address as string;
@@ -1411,6 +1584,33 @@ function createServer() {
         }
 
         // ========== Contract Intelligence Handlers ==========
+        case 'get_dossier': {
+          const chain = args?.chain as string;
+          const address = args?.address as string;
+          if (!chain || !address) throw new Error('Chain and address required');
+          const data = await fetchAPI(`/dossier/${chain}/${address}`);
+          return { content: [{ type: 'text', text: JSON.stringify(data, null, 2) }] };
+        }
+        case 'get_dossier_diff': {
+          const chain = args?.chain as string;
+          const address = args?.address as string;
+          if (!chain || !address) throw new Error('Chain and address required');
+          const params = new URLSearchParams();
+          if (args?.since) params.set('since', String(args.since));
+          if (args?.days !== undefined) params.set('days', String(args.days));
+          const qs = params.toString() ? `?${params.toString()}` : '';
+          const data = await fetchAPI(`/dossier/${chain}/${address}/diff${qs}`);
+          return { content: [{ type: 'text', text: JSON.stringify(data, null, 2) }] };
+        }
+        case 'compare_dossiers': {
+          const tokens = args?.tokens as string;
+          if (!tokens) throw new Error('tokens param required (comma-separated chain:address pairs, max 12)');
+          // Delegates to GET /dossier/compare — one call returns compact
+          // comparison rows for all tokens (server-side parallel + 1h cache),
+          // plus a `missing` list for any chain:address not in the registry.
+          const data = await fetchAPI(`/dossier/compare?tokens=${encodeURIComponent(tokens)}`);
+          return { content: [{ type: 'text', text: JSON.stringify(data, null, 2) }] };
+        }
         case 'get_contract_profile': {
           const chain = args?.chain as string;
           const address = args?.address as string;
@@ -1451,11 +1651,90 @@ function createServer() {
           return { content: [{ type: 'text', text: JSON.stringify(data, null, 2) }] };
         }
 
+        case 'compare_equity_wrappers': {
+          const ticker = String(args?.ticker || '').toUpperCase().trim();
+          if (!ticker || !/^[A-Z0-9.\-]{1,12}$/.test(ticker)) {
+            throw new Error('ticker is required, e.g. TSLA, NVDA, SPY');
+          }
+          const data = await fetchAPI(`/market/equities/${encodeURIComponent(ticker)}/wrappers`);
+          return { content: [{ type: 'text', text: JSON.stringify(data, null, 2) }] };
+        }
+
+        case 'get_equity_peg_history': {
+          const chain = String(args?.chain || '').toLowerCase().trim();
+          const address = String(args?.address || '').trim();
+          if (!chain || !address) {
+            throw new Error('chain and address are required — use compare_equity_wrappers to find them');
+          }
+          const params = new URLSearchParams();
+          if (args?.days) params.set('days', String(args.days));
+          if (args?.resolution) params.set('resolution', String(args.resolution));
+          const query = params.toString() ? `?${params.toString()}` : '';
+          const data = await fetchAPI(`/market/equities/peg/${encodeURIComponent(chain)}/${encodeURIComponent(address)}${query}`);
+          return { content: [{ type: 'text', text: JSON.stringify(data, null, 2) }] };
+        }
+
         case 'compare_treasuries': {
           const tokens = args?.tokens as string;
           if (!tokens) throw new Error('tokens param required (comma-separated chain:address pairs)');
           const data = await fetchAPI(`/treasuries/compare?tokens=${encodeURIComponent(tokens)}`);
           return { content: [{ type: 'text', text: JSON.stringify(data, null, 2) }] };
+        }
+
+        case 'compare_tokens': {
+          const tokens = args?.tokens as string;
+          if (!tokens) throw new Error('tokens param required (comma-separated chain:address pairs)');
+          // Build a parallel-fetched comparison from /tokens/:chain/:address
+          // (the route we shipped earlier today). Fetch in parallel and stitch
+          // a single response with one row per token, plus parallel /risk/:chain/:address
+          // for risk score + factors.
+          const pairs = tokens
+            .split(',')
+            .map((s) => s.trim())
+            .filter(Boolean)
+            .slice(0, 6);
+          if (pairs.length < 2) throw new Error('compare_tokens requires at least 2 tokens');
+          const results = await Promise.all(
+            pairs.map(async (pair) => {
+              const [chain, address] = pair.split(':');
+              if (!chain || !address) return { pair, error: 'bad pair format, expected chain:address' };
+              try {
+                const detail = await fetchAPI(`/tokens/${chain}/${address}`);
+                return { pair, ...detail.data };
+              } catch (e) {
+                return { pair, error: (e as Error).message };
+              }
+            })
+          );
+          return { content: [{ type: 'text', text: JSON.stringify({ count: results.length, data: results }, null, 2) }] };
+        }
+
+        case 'resolve_token': {
+          const query = args?.query as string;
+          if (!query) throw new Error('query param required');
+          const params = new URLSearchParams({ search: query, limit: '5' });
+          if (args?.chain) params.set('chain', args.chain as string);
+          const data = await fetchAPI(`/tokens?${params.toString()}`);
+          // Trim heavy fields for the agent — they want id+metadata, not full
+          // riskMetadata blob.
+          const matches = (data.data || []).slice(0, 5).map((t: Record<string, unknown>) => ({
+            chain: t.chain,
+            address: t.address,
+            symbol: t.symbol,
+            name: t.name,
+            issuer: t.issuer,
+            category: t.category ?? t.type,
+            tvlUsd: t.tvlUsd,
+            holderCount: t.holderCount,
+          }));
+          return {
+            content: [
+              {
+                type: 'text',
+                text: JSON.stringify({ query, count: matches.length, matches }, null, 2),
+              },
+            ],
+          };
         }
 
 
@@ -1508,7 +1787,10 @@ async function startSSEServer() {
     if (url.pathname === '/sse' && req.method === 'GET') {
       console.log('New SSE connection');
 
-      const transport = new SSEServerTransport('/message', res);
+      // Advertise the PUBLIC path: clients resolve this against the SSE URL
+      // (https://rwapipe.com/mcp/sse), and nginx only proxies /mcp/message.
+      // Bare '/message' sent remote clients to rwapipe.com/message → 405.
+      const transport = new SSEServerTransport('/mcp/message', res);
       const server = createServer();
 
       transports.set(transport.sessionId, transport);
@@ -1522,8 +1804,10 @@ async function startSSEServer() {
       return;
     }
 
-    // Message endpoint for POST requests
-    if (url.pathname === '/message' && req.method === 'POST') {
+    // Message endpoint for POST requests.
+    // /message — nginx-proxied path (location = /mcp/message → :3001/message);
+    // /mcp/message — direct connections to :3001 that follow the advertised endpoint.
+    if ((url.pathname === '/message' || url.pathname === '/mcp/message') && req.method === 'POST') {
       const sessionId = url.searchParams.get('sessionId');
 
       if (!sessionId) {
@@ -1564,7 +1848,7 @@ async function startSSEServer() {
         description: 'RWA Pipe MCP Server - Connect AI agents to Real World Asset data',
         endpoints: {
           sse: '/sse',
-          message: '/message',
+          message: '/mcp/message',
           health: '/health',
         },
         tools: tools.map(t => ({ name: t.name, description: t.description })),

@@ -1,6 +1,6 @@
 # RWA Pipe MCP — RWA Data for AI Agents
 
-The first **MCP server purpose-built for AI agents that need to query, route, or hold tokenized real-world assets**. ~$30B in distributed asset value across treasuries, private credit, real estate, gold, and equities — exposed as 82 tools any Claude / Cursor / Continue / custom agent can call.
+The first **MCP server purpose-built for AI agents that need to query, route, or hold tokenized real-world assets**. ~$30B in distributed asset value across treasuries, private credit, real estate, gold, and equities — exposed as 47 tools any Claude / Cursor / Continue / custom agent can call.
 
 Designed for the **AI-treasury-management story**: agents holding idle USDC need yield destinations they can evaluate and allocate to under explicit compliance constraints. RWA Pipe gives them the data layer to do that.
 
@@ -142,7 +142,7 @@ What the agent does:
 
 ---
 
-## All 82 tools
+## All 47 tools
 
 ### AI-agent decision-making (new, flagship)
 | Tool | Use case |
@@ -202,7 +202,18 @@ What the agent does:
 | `get_large_transfers` | Recent whale transfers for a token |
 | `get_whale_alerts` | Whale-sized transfers with filters |
 | `get_whale_net_flow` | Net inflow/outflow for an address |
+| `get_transfer_size_distribution` | Whale-transfer size histogram (5 USD buckets) |
 | `compare_treasuries` | Side-by-side treasury comparison |
+
+### Due diligence & discovery
+| Tool | Description |
+|------|-------------|
+| `get_dossier` | Complete DAO-grade due-diligence dossier for one token |
+| `get_dossier_diff` | What changed in a token's dossier since a baseline date (quarterly re-review) |
+| `compare_dossiers` | Up to 12 tokens as compact diligence rows side-by-side |
+| `compare_tokens` | 2-6 tokens compared on live metrics (any category) |
+| `resolve_token` | Fuzzy-match a name/symbol/issuer to (chain, address) candidates |
+| `get_new_issues` | Recently-launched RWA tokens within a time window |
 
 ### Yields, Webhooks, Contracts
 | Tool | Description |
@@ -273,7 +284,7 @@ A hosted SSE server is also available at <https://rwapipe.com/mcp> for low-volum
 
 ## Roadmap (pre-1.0)
 
-- ✅ 82 tools, 22 chains, 1004 tokens (2026-04-30)
+- ✅ 47 tools, 28 chains, 392 curated tokens (2026-07-20; registry pruned of 599 phantom entries 2026-07)
 - ✅ AI-agent constraint filters + risk-signals composite
 - 🚧 LLM-parsed attestation summaries (`get_diligence_summary`)
 - 🚧 Token taxonomy: `regulatory_class`, `programmability`, `risk_class`
